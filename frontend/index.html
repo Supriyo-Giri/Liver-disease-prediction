@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Liver Disease Predictor</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>🧬 Liver Disease Predictor</h1>
+        <p class="subtitle">Enter patient details for prediction</p>
+
+        <div class="form-grid">
+            <input id="age" type="number" placeholder="Age">
+            <select id="gender">
+                <option value="">Gender</option>
+                <option value="1">Male</option>
+                <option value="0">Female</option>
+            </select>
+
+            <input id="tb" placeholder="Total Bilirubin">
+            <input id="db" placeholder="Direct Bilirubin">
+
+            <input id="alk" placeholder="Alkaline Phosphotase">
+            <input id="alt" placeholder="ALT">
+
+            <input id="ast" placeholder="AST">
+            <input id="tp" placeholder="Total Proteins">
+
+            <input id="alb" placeholder="Albumin">
+            <input id="agr" placeholder="A/G Ratio">
+        </div>
+
+        <button onclick="predict()">Predict</button>
+
+        <div id="result" class="result-box hidden"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
