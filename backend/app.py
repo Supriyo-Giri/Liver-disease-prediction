@@ -1,95 +1,36 @@
 from flask import Flask, request, jsonify
-import joblib
+from flask_cors import CORS   # 👈 ADD THIS
 import numpy as np
-from flask_cors import CORS
-features_list = joblib.load("model/features.pkl")
+import joblib
+import os
 
-
-# Initialize app
 app = Flask(__name__)
-CORS(app)
+CORS(app)  # 👈 ADD THIS (this fixes everything)
 
-# Load model & scaler
-model = joblib.load("model/model.pkl")
-scaler = joblib.load("model/scaler.pkl")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Home route
-@app.route("/")
-def home():
-    return "Liver Disease Prediction API Running"
+model_path = os.path.join(BASE_DIR, "model", "model.pkl")
+features_path = os.path.join(BASE_DIR, "model", "features.pkl")
 
-# Prediction route
+model = joblib.load(model_path)
+features = joblib.load(features_path)
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
-    try:
-        data = request.json
-        print("📥 Incoming data:", data)
+    data = request.json
 
-        # Extract and validate inputs
-        values = [
-            data.get('Age'),
-            data.get('Gender'),
-            data.get('Total_Bilirubin'),
-            data.get('Direct_Bilirubin'),
-            data.get('Alkaline_Phosphotase'),
-            data.get('Alamine_Aminotransferase'),
-            data.get('Aspartate_Aminotransferase'),
-            data.get('Total_Proteins'),
-            data.get('Albumin'),
-            data.get('Albumin_and_Globulin_Ratio')
-        ]
+    input_data = [data[feature] for feature in features]
+    input_array = np.array([input_data])
 
-        # Check for missing values
-        if any(v is None for v in values):
-            return jsonify({"error": "❌ Missing input values"}), 400
+    prediction = model.predict(input_array)[0]
+    probability = model.predict_proba(input_array)[0][1]
 
-        # Convert to float
-        try:
-            # Create full input dictionary
-            input_dict = {
-                'Age': float(data['Age']),
-                'Gender': float(data['Gender']),
-                'Total_Bilirubin': float(data['Total_Bilirubin']),
-                'Direct_Bilirubin': float(data['Direct_Bilirubin']),
-                'Alkaline_Phosphotase': float(data['Alkaline_Phosphotase']),
-                'Alamine_Aminotransferase': float(data['Alamine_Aminotransferase']),
-                'Aspartate_Aminotransferase': float(data['Aspartate_Aminotransferase']),
-                'Total_Proteins': float(data['Total_Proteins']),
-                'Albumin': float(data['Albumin']),
-                'Albumin_and_Globulin_Ratio': float(data['Albumin_and_Globulin_Ratio'])
-            }
-
-            # 🔥 SELECT ONLY TRAINED FEATURES
-            features = np.array([input_dict[f] for f in features_list]).reshape(1, -1)
-
-            print("Using features:", features_list)
-            print("Feature shape:", features.shape)
-        except:
-            return jsonify({"error": "❌ Invalid data format"}), 400
-
-        # Debug logs
-        print("📊 Feature shape:", features.shape)
-        print("🧠 Scaler expects:", scaler.n_features_in_)
-
-        # Scale features
-        features = scaler.transform(features)
-
-        # Predict
-        prediction = model.predict(features)[0]
-        probability = model.predict_proba(features)[0][1]
-
-        print("✅ Prediction:", prediction, "Probability:", probability)
-
-        return jsonify({
-            "prediction": int(prediction),
-            "probability": float(probability)
-        })
-
-    except Exception as e:
-        print("🔥 ERROR:", str(e))
-        return jsonify({"error": str(e)}), 500
+    return jsonify({
+        "prediction": int(prediction),
+        "probability": float(probability)
+    })
 
 
-# Run server
 if __name__ == "__main__":
     app.run(debug=True)

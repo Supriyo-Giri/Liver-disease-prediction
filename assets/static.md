@@ -1,0 +1,1 @@
+## static images from the model training are stored here
